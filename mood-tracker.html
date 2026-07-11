@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker — HabitFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .mood-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.8rem; }
+    .mood-option { text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Mood Tracker</div>
+        <h1>Understand how your routine affects your mood.</h1>
+        <p>Check in with your energy, emotions, and mindset to build better habits around your well-being.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="dashboard.html">Go to dashboard</a>
+          <a class="btn btn-secondary" href="ai-coach.html">Ask the coach</a>
+        </div>
+      </div>
+      <div class="glass-card card--padded">
+        <h2 style="margin-top:0;">Today’s mood</h2>
+        <div id="mood-summary" class="helper-text">No mood logged yet — your check-in is ready.</div>
+      </div>
+    </section>
+
+    <section class="glass-card card--padded" style="margin-top: 1.25rem;">
+      <h2 style="margin-top:0;">How are you feeling?</h2>
+      <div class="mood-options">
+        <button class="mood-option" data-mood="Excellent">🌞 Excellent</button>
+        <button class="mood-option" data-mood="Good">🙂 Good</button>
+        <button class="mood-option" data-mood="Okay">😐 Okay</button>
+        <button class="mood-option" data-mood="Low">😔 Low</button>
+      </div>
+      <form id="mood-form" style="margin-top: 1rem;">
+        <div class="form-floating">
+          <textarea id="mood-note" placeholder=" "></textarea>
+          <label for="mood-note">Add a quick note</label>
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top: 0.8rem;">Save mood entry</button>
+      </form>
+    </section>
+
+    <section class="glass-card card--padded" style="margin-top: 1rem;">
+      <h2 style="margin-top:0;">Recent entries</h2>
+      <div id="mood-history" class="history-list"></div>
+    </section>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+  <script src="mood-tracker.js"></script>
+</body>
+</html>

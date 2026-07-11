@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Metrics — HabitFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .quick-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+    .quick-links a { text-decoration: none; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .metric-card { padding: 1rem; border-radius: 16px; background: rgba(255,255,255,0.8); border: 1px solid var(--border); }
+    .metric-card h3 { margin: 0 0 0.25rem; font-size: 0.95rem; color: var(--text-muted); }
+    .metric-card strong { font-size: 1.33rem; color: var(--text); }
+    .health-form { display: grid; gap: 0.9rem; margin-top: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Health Metrics</div>
+        <h1>Keep your body stats and wellness goals in one place.</h1>
+        <p>Save your age, height, weight, and activity level to get a clear snapshot of your health progress.</p>
+        <div class="quick-links">
+          <a class="btn btn-primary" href="dashboard.html">See dashboard</a>
+          <a class="btn btn-secondary" href="ai-coach.html">Open AI coach</a>
+          <a class="btn btn-ghost" href="mood-tracker.html">Mood tracker</a>
+        </div>
+      </div>
+      <div class="glass-card card--padded">
+        <div class="metric-grid">
+          <div class="metric-card">
+            <h3>Current BMI</h3>
+            <strong id="bmi-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <h3>Healthy range</h3>
+            <strong id="bmi-range">—</strong>
+          </div>
+          <div class="metric-card">
+            <h3>Activity level</h3>
+            <strong id="activity-value">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card card--padded" style="margin-top: 1.25rem;">
+      <h2 style="margin-top:0;">Update your profile</h2>
+      <form id="health-form" class="health-form">
+        <div class="form-row">
+          <div class="form-floating">
+            <input id="age" name="age" type="number" min="1" max="120" placeholder=" ">
+            <label for="age">Age</label>
+          </div>
+          <div class="form-floating">
+            <input id="height" name="height" type="number" min="80" max="260" placeholder=" ">
+            <label for="height">Height (cm)</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-floating">
+            <input id="weight" name="weight" type="number" min="30" max="400" step="0.1" placeholder=" ">
+            <label for="weight">Weight (kg)</label>
+          </div>
+          <div class="form-floating">
+            <input id="goalWeight" name="goalWeight" type="number" min="30" max="400" step="0.1" placeholder=" ">
+            <label for="goalWeight">Goal weight (kg)</label>
+          </div>
+        </div>
+        <div class="form-floating">
+          <select id="activity" name="activity">
+            <option value="light">Light activity</option>
+            <option value="moderate">Moderate activity</option>
+            <option value="active">Active lifestyle</option>
+            <option value="intense">Intense training</option>
+          </select>
+          <label for="activity">Activity level</label>
+        </div>
+        <div class="form-floating">
+          <textarea id="notes" name="notes" placeholder=" "></textarea>
+          <label for="notes">Wellness notes</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Save health profile</button>
+      </form>
+    </section>
+
+    <section class="glass-card card--padded" style="margin-top: 1rem;">
+      <h2 style="margin-top:0;">Health snapshot</h2>
+      <div id="health-summary"></div>
+    </section>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+  <script src="health-metrics.js"></script>
+</body>
+</html>

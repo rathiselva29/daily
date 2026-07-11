@@ -1,0 +1,23 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding — HabitFlow</title>
+  <meta name="description" content="Onboarding for HabitFlow with premium habit recommendations and workflow guidance.">
+  <link rel="icon" href="image/train img.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#14B8A6">
+</head>
+<body class="page-onboarding">
+  <!-- Redirect to the step-based onboarding pages to avoid duplicated content -->
+  <script>
+    // Preserve any existing onboardingSeen flag if present
+    (function(){
+      if (!location.pathname.endsWith('onboarding-1.html')) {
+        window.location.replace('onboarding-1.html');
+      }
+    })();
+  </script>
+</body>
+</html>

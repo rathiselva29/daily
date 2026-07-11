@@ -1,0 +1,308 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customize Habits — HabitFlow</title>
+  <meta name="description" content="Create and manage your custom habits with HabitFlow.">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#14B8A6">
+  <style>
+    .page-customize .page-topbar { display: grid; gap: .8rem; padding: 1rem 0; }
+    .page-customize h2 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.5rem); line-height: 1.05; color: var(--text); }
+    .page-customize p { margin: 0; color: var(--text-secondary); max-width: 44rem; }
+    .manage-panel { display: grid; gap: 1.1rem; }
+    .habit-form { display: grid; gap: .95rem; background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.25rem; box-shadow: var(--shadow-soft); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .selection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .9rem; }
+    .select-box { background: var(--card-bg); border: 1px solid var(--glass-border); padding: 1rem; border-radius: 12px; cursor: pointer; transition: border-color .18s ease, transform .18s ease; display: grid; gap: .55rem; }
+    .select-box.active { border-color: var(--primary); transform: translateY(-2px); background: rgba(255, 93, 122, 0.08); }
+    .select-box span:first-child { font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(32, 18, 58, 0.04); }
+    .select-box strong { color: var(--text); font-size: .95rem; display: block; }
+    .select-box small { color: var(--text-secondary); }
+    .habit-list { display: grid; gap: 1rem; }
+    .habit-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1rem; box-shadow: var(--shadow-soft); display: grid; gap: .85rem; }
+    .habit-card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .habit-card-title { display: grid; gap: .25rem; }
+    .habit-card-title h3 { margin: 0; color: var(--text); font-size: 1.05rem; }
+    .habit-card-meta { display: grid; gap: .35rem; font-size: .92rem; color: var(--text-secondary); }
+    .habit-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .65rem; border-radius: 999px; background: rgba(32, 18, 58, 0.04); font-size: .85rem; color: var(--text-secondary); }
+    .habit-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
+    .habit-actions button { border: none; border-radius: 12px; padding: .6rem .9rem; font-weight: 700; cursor: pointer; transition: transform .16s ease; }
+    .btn-edit { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--white); }
+    .btn-delete { background: linear-gradient(135deg, var(--danger), var(--warning)); color: var(--white); }
+    .btn-add { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); }
+    .btn-add:hover, .btn-edit:hover, .btn-delete:hover { transform: translateY(-2px) scale(1.02); }
+    .empty-state { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 14px; padding: 1.25rem; text-align: center; color: var(--text-secondary); box-shadow: var(--shadow-soft); }
+    .empty-state h3 { margin: 0 0 .75rem; font-size: 1.4rem; color: var(--text); }
+    .empty-state p { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--text-secondary); }
+    .validation-message { color: #b91c1c; background: rgba(255, 77, 109, 0.1); padding: .75rem 1rem; border-radius: 12px; font-size: .95rem; display: none; }
+    .modal-illustration { display: none; }
+    @media (max-width: 720px) {
+      .form-row { grid-template-columns: 1fr; }
+      .selection-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+      .habit-card-header { flex-direction: column; align-items: stretch; }
+      .habit-actions { justify-content: stretch; }
+      .manage-panel { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="page-customize">
+  <main class="page-shell">
+    <section class="manage-panel anim-fade-up delay-1">
+      <div class="page-topbar">
+        <div>
+          <h2>Customize Your Habits</h2>
+          <p>Create, edit, and manage your daily routines with flexible frequency, icons, and reminders.</p>
+        </div>
+      </div>
+
+      <form id="add-custom-habit-form" class="habit-form" novalidate>
+        <div class="validation-message" id="validation-message"></div>
+        <div class="form-floating">
+          <input type="text" id="custom-habit-name" placeholder=" " autocomplete="off">
+          <label for="custom-habit-name">Habit Name</label>
+        </div>
+        <div class="form-floating">
+          <textarea id="custom-habit-description" placeholder=" "></textarea>
+          <label for="custom-habit-description">Description (optional)</label>
+        </div>
+        <div class="form-row">
+          <div class="form-floating">
+            <select id="custom-habit-category">
+              <option value="health">Health & Wellness</option>
+              <option value="fitness">Fitness</option>
+              <option value="learning">Learning</option>
+              <option value="mindfulness">Mindfulness</option>
+              <option value="productivity">Productivity</option>
+              <option value="sleep">Sleep</option>
+            </select>
+            <label for="custom-habit-category">Category</label>
+          </div>
+          <div class="form-floating">
+            <select id="custom-habit-frequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+            <label for="custom-habit-frequency">Frequency</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-floating">
+            <input type="time" id="custom-habit-reminder" placeholder=" ">
+            <label for="custom-habit-reminder">Reminder Time</label>
+          </div>
+          <div class="form-floating">
+            <input type="color" id="custom-habit-color" value="#7C3AED" placeholder=" ">
+            <label for="custom-habit-color">Habit Color</label>
+          </div>
+        </div>
+        <div>
+          <p style="margin:0 0 .6rem;color:rgba(234,244,255,0.75);font-size:.95rem;">Choose an icon</p>
+          <div id="icon-selection" class="selection-grid"></div>
+        </div>
+        <button type="submit" class="btn-add">Save Habit</button>
+      </form>
+
+      <div id="customize-empty" class="empty-state">
+        <h3>Create your first habit to begin your journey.</h3>
+        <p>Use the form above to add a habit that fits your life, then track it every day.</p>
+      </div>
+
+      <div id="user-habits-container" class="habit-list"></div>
+    </section>
+
+    <div id="delete-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <h3>Confirm deletion</h3>
+        <p>Delete this habit? It will be removed from your custom habits permanently.</p>
+        <div class="page-action-row">
+          <button id="delete-modal-confirm" class="btn btn-primary">Delete</button>
+          <button id="delete-modal-cancel" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="habits-data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('add-custom-habit-form');
+      const nameInput = document.getElementById('custom-habit-name');
+      const descInput = document.getElementById('custom-habit-description');
+      const categoryInput = document.getElementById('custom-habit-category');
+      const frequencyInput = document.getElementById('custom-habit-frequency');
+      const reminderInput = document.getElementById('custom-habit-reminder');
+      const colorInput = document.getElementById('custom-habit-color');
+      const iconSelection = document.getElementById('icon-selection');
+      const messageBox = document.getElementById('validation-message');
+      const habitsContainer = document.getElementById('user-habits-container');
+      const emptyState = document.getElementById('customize-empty');
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteConfirm = document.getElementById('delete-modal-confirm');
+      const deleteCancel = document.getElementById('delete-modal-cancel');
+      const habitKey = 'habitflow-custom-habits';
+
+      const iconOptions = ['💧','🏃','📚','🧘','💼','🌙','🍎','📝','🏆','🧠'];
+      let editIndex = null;
+      let customHabits = JSON.parse(localStorage.getItem(habitKey) || '[]');
+      let deleteIndex = null;
+
+      const iconsHtml = iconOptions.map(icon => `
+        <button type="button" class="select-box" data-icon="${icon}">
+          <span>${icon}</span>
+          <strong>${icon}</strong>
+        </button>
+      `).join('');
+      iconSelection.innerHTML = iconsHtml;
+
+      function showMessage(text) {
+        messageBox.textContent = text;
+        messageBox.style.display = text ? 'block' : 'none';
+      }
+
+      function resetForm() {
+        editIndex = null;
+        form.reset();
+        colorInput.value = '#7C3AED';
+        const defaultIcon = iconOptions[0];
+        highlightSelectedIcon(defaultIcon);
+        showMessage('');
+        document.querySelector('.btn-add').textContent = 'Save Habit';
+      }
+
+      function highlightSelectedIcon(icon) {
+        iconSelection.querySelectorAll('.select-box').forEach(box => {
+          box.classList.toggle('active', box.dataset.icon === icon);
+        });
+      }
+
+      function renderHabits() {
+        if (!customHabits.length) {
+          emptyState.classList.remove('hidden');
+          habitsContainer.innerHTML = '';
+          return;
+        }
+        emptyState.classList.add('hidden');
+        habitsContainer.innerHTML = customHabits.map((habit, index) => `
+          <article class="habit-card" style="border-color:${habit.color};">
+            <div class="habit-card-header">
+              <div class="habit-card-title">
+                <h3>${habit.icon} ${habit.name}</h3>
+                <div class="habit-pill">${capitalizeLabel(habit.category)}</div>
+              </div>
+              <div class="habit-actions">
+                <button type="button" class="btn-edit" data-action="edit" data-index="${index}">Edit</button>
+                <button type="button" class="btn-delete" data-action="delete" data-index="${index}">Delete</button>
+              </div>
+            </div>
+            <div class="habit-card-meta">
+              <span>${habit.description || 'No description provided.'}</span>
+              <span>Frequency: ${capitalizeLabel(habit.frequency)}</span>
+              <span>Reminder: ${habit.reminder || 'None'}</span>
+              <span>Color: <strong style="color:${habit.color};">${habit.color}</strong></span>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function capitalizeLabel(value) {
+        return value.charAt(0).toUpperCase() + value.slice(1).replace('-', ' ');
+      }
+
+      function saveHabits() {
+        localStorage.setItem(habitKey, JSON.stringify(customHabits));
+      }
+
+      function populateForm(index) {
+        const habit = customHabits[index];
+        if (!habit) return;
+        editIndex = index;
+        nameInput.value = habit.name;
+        descInput.value = habit.description || '';
+        categoryInput.value = habit.category;
+        frequencyInput.value = habit.frequency;
+        reminderInput.value = habit.reminder || '';
+        colorInput.value = habit.color || '#7C3AED';
+        highlightSelectedIcon(habit.icon);
+        document.querySelector('.btn-add').textContent = 'Update Habit';
+      }
+
+      function confirmDelete(index) {
+        deleteIndex = index;
+        deleteModal.classList.remove('hidden');
+      }
+
+      function deleteHabit() {
+        if (deleteIndex === null) return;
+        customHabits.splice(deleteIndex, 1);
+        saveHabits();
+        deleteModal.classList.add('hidden');
+        renderHabits();
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) {
+          showMessage('Habit name is required. Enter a name to continue.');
+          return;
+        }
+        const habitData = {
+          name,
+          description: descInput.value.trim(),
+          category: categoryInput.value,
+          frequency: frequencyInput.value,
+          reminder: reminderInput.value,
+          color: colorInput.value,
+          icon: iconSelection.querySelector('.select-box.active')?.dataset.icon || iconOptions[0]
+        };
+        if (editIndex !== null) {
+          customHabits[editIndex] = habitData;
+          showMessage('Habit updated successfully.');
+        } else {
+          customHabits.unshift(habitData);
+          showMessage('Habit created successfully.');
+        }
+        saveHabits();
+        renderHabits();
+        resetForm();
+      });
+
+      iconSelection.addEventListener('click', function (e) {
+        const box = e.target.closest('.select-box');
+        if (!box) return;
+        highlightSelectedIcon(box.dataset.icon);
+      });
+
+      habitsContainer.addEventListener('click', function (e) {
+        const button = e.target.closest('button[data-action]');
+        if (!button) return;
+        const index = Number(button.dataset.index);
+        if (button.dataset.action === 'edit') {
+          populateForm(index);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (button.dataset.action === 'delete') {
+          confirmDelete(index);
+        }
+      });
+
+      deleteConfirm.addEventListener('click', deleteHabit);
+      deleteCancel.addEventListener('click', function () {
+        deleteModal.classList.add('hidden');
+      });
+      document.addEventListener('click', function (e) {
+        if (e.target === deleteModal) {
+          deleteModal.classList.add('hidden');
+        }
+      });
+
+      renderHabits();
+      highlightSelectedIcon(iconOptions[0]);
+    });
+  </script>
+</body>
+</html>

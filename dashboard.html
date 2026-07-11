@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — HabitFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .dash-card { padding: 1rem; border-radius: 16px; background: rgba(255,255,255,0.8); border: 1px solid var(--border); }
+    .dash-card h3 { margin: 0 0 0.3rem; color: var(--text-muted); font-size: 0.95rem; }
+    .dash-card strong { font-size: 1.35rem; color: var(--text); display: block; }
+    .dash-card p { margin: 0.35rem 0 0; color: var(--text-secondary); }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+    .quick-links a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main class="page-shell" id="page-target">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Wellness Dashboard</div>
+        <h1>Your progress at a glance.</h1>
+        <p>See your streak, recent mood, health snapshot, and AI tips in one place.</p>
+        <div class="quick-links">
+          <a class="btn btn-primary" href="index.html">Home</a>
+          <a class="btn btn-secondary" href="ai-coach.html">AI coach</a>
+          <a class="btn btn-ghost" href="settings.html">Settings</a>
+        </div>
+      </div>
+      <div class="glass-card card--padded">
+        <div id="dashboard-summary"></div>
+      </div>
+    </section>
+
+    <section id="dashboard-grid" class="dash-grid"></section>
+  </main>
+
+  <script src="habits-data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="src/app/app-shell.js"></script>
+  <script src="src/app/shell-loader.js"></script>
+  <script src="src/app/router.js"></script>
+  <script src="app.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

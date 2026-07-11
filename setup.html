@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HabitFlow — Setup</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#0f172a,#4f46e5,#10b981);color:#fff}
+    .page{min-height:100vh;display:grid;place-items:center;padding:1rem}
+    .card{width:min(94vw,620px);background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(18px);border-radius:28px;padding:1.2rem;box-shadow:0 24px 80px rgba(0,0,0,0.16)}
+    h1{margin:.2rem 0 .4rem;font-size:clamp(1.6rem,4.2vw,2.1rem)}
+    .grid{display:grid;gap:.8rem;margin:1rem 0}
+    .field input,.field select,.field textarea{width:100%;padding:.9rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.15);color:white}
+    .field input::placeholder{color:rgba(255,255,255,0.75)}
+    .row{display:flex;gap:.7rem;justify-content:space-between;margin-top:1rem}
+    .btn{padding:.8rem 1rem;border:none;border-radius:999px;font-weight:700;cursor:pointer}
+    .btn-primary{background:white;color:#4f46e5}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.25);color:white}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <h1>First-time setup</h1>
+      <p>Personalize your profile, routines, and reminder preferences before you begin.</p>
+      <div class="grid">
+        <div class="field"><input type="text" placeholder="Your name" /></div>
+        <div class="field"><input type="text" placeholder="Goal for this month" /></div>
+        <div class="field"><input type="time" placeholder="Wake-up time" /></div>
+        <div class="field"><input type="time" placeholder="Sleep time" /></div>
+        <div class="field"><select><option>Health</option><option>Fitness</option><option>Mindfulness</option><option>Learning</option></select></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="window.location.href='login.html'">Back</button>
+        <button class="btn btn-primary" onclick="window.location.href='permissions.html'">Continue</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

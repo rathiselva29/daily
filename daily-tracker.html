@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Tracker — HabitFlow</title>
+  <meta name="description" content="Track your daily habits and mark completions with real activity data.">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#14B8A6">
+  <style>
+    .daily-panel {display:grid;gap:1rem;padding:1rem 0;}
+    .page-topbar h2 {margin:.2rem 0;font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.05;color:var(--text);}
+    .page-topbar p {margin:.5rem 0 0;color:var(--text-secondary);max-width:42rem;}
+    .tracker-grid {display:grid;gap:1rem;margin-top:1rem;}
+    .tracker-card {background:var(--card-bg);border:1px solid var(--glass-border);border-radius:14px;padding:1rem;box-shadow:var(--shadow-soft);display:grid;gap:.75rem;}
+    .tracker-card-header {display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;}
+    .tracker-card h3 {margin:0;color:var(--text);font-size:1.05rem;}
+    .tracker-meta {display:grid;gap:.6rem;font-size:.95rem;color:var(--text-secondary);}
+    .tracker-meta strong {color:var(--text);font-size:1rem;display:block;margin-top:.2rem;}
+    .status-pill {display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .7rem;border-radius:999px;font-weight:700;font-size:.9rem;background:rgba(2,6,23,0.04);color:var(--text-secondary)}
+    .status-pill.completed {background:rgba(34,197,94,0.12);color:var(--text);}
+    .status-pill.pending {background:rgba(248,113,113,0.08);color:var(--text);}
+    .complete-btn {width:100%;border:none;border-radius:12px;padding:.8rem .95rem;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--white);}
+    .complete-btn:disabled {opacity:.6;cursor:default;background:rgba(255,255,255,0.9);box-shadow:none;color:var(--text);}
+    .complete-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.02);box-shadow:0 14px 36px rgba(20,184,166,0.08);}
+    .empty-state {background:var(--card-bg);border:1px solid var(--glass-border);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow-soft);text-align:center;color:var(--text-secondary);}
+    .empty-state h3 {margin:0 0 .65rem;font-size:1.4rem;color:var(--text);}
+    .empty-state p {margin:0 0 1rem;color:var(--text-secondary);line-height:1.6;}
+    .empty-button {display:inline-flex;align-items:center;justify-content:center;padding:.75rem 1rem;border:none;border-radius:12px;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--white);cursor:pointer;}
+    .notes-panel {background:var(--card-bg);border:1px solid var(--glass-border);border-radius:14px;padding:1rem;box-shadow:var(--shadow-soft);margin-top:1rem;}
+    .notes-panel h3 {margin:0 0 .65rem;color:var(--text);font-size:1.1rem;}
+    .notes-panel textarea {width:100%;min-height:140px;border:1px solid var(--border);background:var(--white);color:var(--text);padding:1rem;border-radius:12px;outline:none;resize:vertical;font-family:inherit;font-size:1rem;}
+    .notes-panel .save-note {margin-top:1rem;width:100%;border:none;border-radius:12px;padding:.8rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--white);cursor:pointer;}
+    .notes-panel .save-note:hover {transform:translateY(-2px) scale(1.02);box-shadow:0 14px 36px rgba(20,184,166,0.08);}
+    .habit-detail {display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;}
+    .habit-detail p {margin:.35rem 0 0;color:var(--text-secondary);}
+    .habit-time {font-size:.9rem;color:var(--text-secondary);}
+    @media (max-width:720px){.habit-detail{grid-template-columns:1fr;}.tracker-card-header{flex-direction:column;align-items:stretch;}}
+  </style>
+</head>
+<body class="page-daily">
+  <main class="page-shell">
+    <section class="daily-panel anim-fade-up delay-1">
+      <div class="page-topbar">
+        <div>
+          <h2>Daily Tracker</h2>
+          <p>Mark your habits for today and capture a quick reflection on your progress.</p>
+        </div>
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <h3>No Habits Completed Today</h3>
+        <p>Start tracking your habits and mark tasks as completed throughout the day.</p>
+        <button id="go-to-habits" class="empty-button">Go To My Habits</button>
+      </div>
+
+      <div id="daily-habits-container" class="tracker-grid"></div>
+
+      <section class="notes-panel">
+        <h3>Daily Reflection</h3>
+        <textarea id="daily-note" placeholder="Write a quick note about today’s progress..."></textarea>
+        <button id="save-note" class="save-note">Save Note</button>
+      </section>
+    </section>
+  </main>
+
+  <script src="habits-data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const habitsContainer = document.getElementById('daily-habits-container');
+      const emptyState = document.getElementById('emptyState');
+      const goToHabitsBtn = document.getElementById('go-to-habits');
+      const noteInput = document.getElementById('daily-note');
+      const saveNoteBtn = document.getElementById('save-note');
+      const todayKey = new Date().toDateString();
+      const noteKey = `habitflow-daily-note-${todayKey}`;
+      const timeKey = 'habitflow-habit-completion-times';
+
+      const userHabits = typeof getUserHabits === 'function' ? getUserHabits() : (JSON.parse(localStorage.getItem('userHabits')) || []);
+      const habitCompletions = JSON.parse(localStorage.getItem('habitCompletions') || '{}');
+      const completedToday = habitCompletions[todayKey] || [];
+      const completionTimes = JSON.parse(localStorage.getItem(timeKey) || '{}');
+      const todayTimes = completionTimes[todayKey] || {};
+
+      function formatTime(timeString) {
+        if (!timeString) return '—';
+        return timeString;
+      }
+
+      function updateEmptyState() {
+        if (!userHabits.length) {
+          emptyState.querySelector('h3').textContent = 'No habits added yet';
+          emptyState.querySelector('p').textContent = 'Add habits on the Habits page, then return here to mark them complete.';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.toggle('hidden', completedToday.length > 0);
+      }
+
+      function renderHabits() {
+        if (!userHabits.length) {
+          habitsContainer.innerHTML = '';
+          updateEmptyState();
+          return;
+        }
+
+        const dailyHtml = userHabits.map(habit => {
+          const completed = completedToday.includes(habit.id);
+          const statusLabel = completed ? 'Completed' : 'Not Completed';
+          const statusClass = completed ? 'completed' : 'pending';
+          const completionTime = completed ? formatTime(todayTimes[habit.id]) : 'Not recorded';
+          return `
+            <article class="tracker-card">
+              <div class="tracker-card-header">
+                <div>
+                  <h3>${habit.name}</h3>
+                  <div class="status-pill ${statusClass}">${statusLabel}</div>
+                </div>
+                <button class="complete-btn" data-habit="${habit.id}" ${completed ? 'disabled' : ''}>${completed ? 'Completed' : 'Mark Complete'}</button>
+              </div>
+              <div class="tracker-meta">
+                <div class="habit-detail">
+                  <div><span>Today’s Status</span><strong>${statusLabel}</strong></div>
+                  <div class="habit-time">Completion time: ${completionTime}</div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        habitsContainer.innerHTML = dailyHtml;
+        habitsContainer.querySelectorAll('.complete-btn').forEach(button => {
+          button.addEventListener('click', function () {
+            const habitId = this.dataset.habit;
+            markHabitComplete(habitId);
+          });
+        });
+        updateEmptyState();
+      }
+
+      function markHabitComplete(habitId) {
+        const completions = JSON.parse(localStorage.getItem('habitCompletions') || '{}');
+        completions[todayKey] = completions[todayKey] || [];
+        if (!completions[todayKey].includes(habitId)) {
+          completions[todayKey].push(habitId);
+          localStorage.setItem('habitCompletions', JSON.stringify(completions));
+        }
+        const times = JSON.parse(localStorage.getItem(timeKey) || '{}');
+        times[todayKey] = times[todayKey] || {};
+        times[todayKey][habitId] = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(timeKey, JSON.stringify(times));
+        if (typeof updateStreak === 'function') updateStreak();
+        if (typeof checkAchievements === 'function') checkAchievements();
+        window.location.reload();
+      }
+
+      goToHabitsBtn.addEventListener('click', function () {
+        window.location.href = 'habit-categories.html';
+      });
+
+      saveNoteBtn.addEventListener('click', function () {
+        localStorage.setItem(noteKey, noteInput.value.trim());
+        if (typeof showToast === 'function') showToast('Note saved', 'Your daily reflection was stored locally.', 'success');
+      });
+
+      noteInput.value = localStorage.getItem(noteKey) || '';
+      renderHabits();
+    });
+  </script>
+</body>
+</html>

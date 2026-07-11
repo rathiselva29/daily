@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Coach — HabitFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .coach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .coach-card { padding: 1rem; border-radius: 16px; background: rgba(255,255,255,0.8); border: 1px solid var(--border); }
+    .coach-card h3 { margin-top: 0; }
+    .coach-card ul { margin: 0.35rem 0 0; padding-left: 1rem; color: var(--text-secondary); }
+    .coach-form { display: grid; gap: 0.8rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div id="app-shell"></div>
+  <main class="page-shell" id="page-target">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">AI Coach</div>
+        <h1>Get supportive, practical guidance each day.</h1>
+        <p>Tell the coach how you feel and it will offer a simple plan that fits your health profile and mood.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="index.html">Back to home</a>
+          <a class="btn btn-secondary" href="settings.html">Settings</a>
+        </div>
+      </div>
+      <div class="glass-card card--padded">
+        <h2 style="margin-top:0;">Daily support</h2>
+        <p id="coach-intro">Your coach is preparing a personal plan.</p>
+      </div>
+    </section>
+
+    <section class="glass-card card--padded" style="margin-top: 1.25rem;">
+      <h2 style="margin-top:0;">Ask the coach</h2>
+      <form id="coach-form" class="coach-form">
+        <div class="form-floating">
+          <textarea id="coach-input" placeholder=" "></textarea>
+          <label for="coach-input">How are you feeling today?</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Get advice</button>
+      </form>
+      <div id="coach-response" style="margin-top: 1rem;"></div>
+    </section>
+
+    <section id="coach-grid" class="coach-grid"></section>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="src/app/app-shell.js"></script>
+  <script src="src/app/shell-loader.js"></script>
+  <script src="src/app/router.js"></script>
+  <script src="app.js"></script>
+  <script src="ai-coach.js"></script>
+</body>
+</html>
